@@ -1,0 +1,18 @@
+{
+  "verifier": "npm run check",
+  "extensions": ["ts", "tsx", "mts", "js", "mjs", "prisma", "json"],
+  "interdits": [
+    {
+      "motif": "prisma(?:@\\S+)?\\s+.*?(?:migrate\\s+(?:deploy|reset)|db\\s+push)\\b",
+      "raison": "Seul le déploiement Vercel applique les migrations. Pour en créer une : `npx prisma migrate dev --name <nom>` sur une base de dev."
+    },
+    {
+      "motif": "npm(?:\\.cmd)?\\s+run\\s+(?:\\S+\\s+)*build:vercel\\b",
+      "raison": "`build:vercel` migre la base. Pour vérifier un build : `npm run build -w <app>`."
+    },
+    {
+      "motif": "vercel(?:@\\S+)?(?:\\s|$)",
+      "raison": "Le déploiement part du merge sur `main`, jamais du poste."
+    }
+  ]
+}

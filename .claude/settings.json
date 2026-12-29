@@ -29,5 +29,16 @@
       "Bash(git push origin main *)",
       "Bash(vercel *)"
     ]
+  },
+  "extraKnownMarketplaces": {
+    "harness": {
+      "source": {
+        "source": "github",
+        "repo": "AlexandreB6/harness"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "harness@harness": true
   }
 }

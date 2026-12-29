@@ -53,6 +53,20 @@ dev, jamais sur les URLs de prod.
 
 Le merge d'une PR déploie en prod : c'est une décision humaine.
 
+## Points de revue
+
+Ce qui casse sans bruit ici, à contrôler avant chaque PR :
+
+- **Propriété des données** : toute lecture ou écriture Prisma d'une ligne
+  utilisateur est filtrée par `userId` (`ownerFilter()`, `currentUserId()`).
+  Le test se fait avec deux utilisateurs, pas un.
+- **Sans session** : une mutation répond 401 `NO_SESSION`, sinon `apiFetch` ne
+  crée pas l'invité.
+- **Nouveau modèle** : traité dans `mergeGuestData` et dans la purge des invités.
+- **Migrations** : pas de perte de données ni de colonne obligatoire sans
+  défaut, et compatibles avec le code encore en ligne pendant le déploiement.
+- **Données touchées** : `npm run test:int` a tourné.
+
 ## Règles structurantes
 
 - **Client Prisma par app** (et pour `packages/auth`) : chaque `schema.prisma` déclare
