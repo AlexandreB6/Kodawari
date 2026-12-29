@@ -17,11 +17,21 @@
     "build:paint": "npm run build -w paint",
     "build:tcg": "npm run build -w tcg",
     "build:all": "npm run build -w film && npm run build -w manga && npm run build -w paint && npm run build -w tcg",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "vitest run --project core --project tcg",
+    "check": "node scripts/check.mjs",
+    "test:db": "tsx scripts/test-db.mts --migrate",
+    "test:int": "vitest run --project tcg-int",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^20",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.2.3",
     "tsx": "^4.19.2",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }

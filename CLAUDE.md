@@ -22,7 +22,9 @@ npm install                    # racine uniquement
 
 npm run dev:film               # :3000   (idem :manga :3001, :paint :3002, :tcg :3003)
 npm run build:all              # build les 4
-npm run typecheck              # tsc --noEmit sur les 4
+npm run check                  # typecheck + lint + tests unitaires : à passer avant chaque commit
+npm run test:int               # tests sur un vrai Postgres (bases jetables)
+npm run test:e2e               # parcours navigateur sur l'app tcg (idem)
 
 npm run build -w film          # une seule app
 ```
@@ -37,15 +39,19 @@ npx prisma studio
 
 Le schéma de la base `auth` vit dans `packages/auth/prisma` :
 `npx prisma migrate dev` depuis ce dossier, avec `AUTH_DATABASE_URL` /
-`AUTH_DIRECT_URL` dans l'environnement. Le `build` de chaque app applique
-aussi ses migrations (`npm run db:auth`).
+`AUTH_DIRECT_URL` dans l'environnement.
 
-⚠️ Le `build` lance `prisma migrate deploy` sur les URLs de `.env`, donc la
-**prod**. En local, ne lancer un build qu'avec les URLs d'une branche Neon de
-dev dans l'environnement. `.env.development.local`, prioritaire en `next dev`,
-peut pointer vers cette branche.
+**Migrations** : `npm run build` ne touche jamais la base. Seul `build:vercel`
+(`buildCommand` des `vercel.json`, via `scripts/migrate-vercel.mjs`) applique
+les migrations : toujours en production, en preview seulement si
+`MIGRATE_PREVIEW=1`. `npx prisma migrate dev` se lance sur une branche Neon de
+dev, jamais sur les URLs de prod.
 
-Pas de lint ni de tests configurés.
+**Tests** : `*.test.ts` à côté du code (unitaire), `*.int.test.ts` (Postgres),
+`apps/<app>/e2e/*.spec.ts` (Playwright). Les bases de test viennent de
+`.env.test.local` (voir `.env.test.local.example`).
+
+Le merge d'une PR déploie en prod : c'est une décision humaine.
 
 ## Règles structurantes
 

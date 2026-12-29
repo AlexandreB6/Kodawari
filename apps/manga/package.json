@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3001",
-    "build": "prisma generate && prisma migrate deploy && npm run db:auth && next build",
+    "build": "prisma generate && npm run generate:auth && next build",
+    "build:vercel": "node ../../scripts/migrate-vercel.mjs && npm run build",
     "start": "next start -p 3001",
     "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate",
-    "db:auth": "prisma generate --schema ../../packages/auth/prisma/schema.prisma && prisma migrate deploy --schema ../../packages/auth/prisma/schema.prisma"
+    "generate:auth": "prisma generate --schema ../../packages/auth/prisma/schema.prisma"
   },
   "dependencies": {
     "@ericblade/quagga2": "^1.12.1",
