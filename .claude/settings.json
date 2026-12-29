@@ -29,33 +29,5 @@
       "Bash(git push origin main *)",
       "Bash(vercel *)"
     ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/garde.mjs"],
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/verif-fin.mjs"],
-            "timeout": 180,
-            "statusMessage": "npm run check"
-          }
-        ]
-      }
-    ]
   }
 }

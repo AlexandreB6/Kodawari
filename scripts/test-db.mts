@@ -22,7 +22,7 @@ export function testDbEnv() {
   const auth = process.env.TEST_AUTH_DATABASE_URL;
   if (!app || !auth) {
     throw new Error(
-      "TEST_DATABASE_URL et TEST_AUTH_DATABASE_URL sont requis : deux bases Postgres jetables, jamais la prod (voir docs/harnais.md).",
+      "TEST_DATABASE_URL et TEST_AUTH_DATABASE_URL sont requis : deux bases Postgres jetables, jamais la prod (voir .env.test.local.example).",
     );
   }
   return {

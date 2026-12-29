@@ -50,6 +50,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# claude code : le harnais est versionné, pas les réglages personnels
+# claude code : les réglages partagés sont versionnés, pas les personnels
 .claude/settings.local.json
 .claude/worktrees/

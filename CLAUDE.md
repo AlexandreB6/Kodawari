@@ -51,9 +51,7 @@ dev, jamais sur les URLs de prod.
 `apps/<app>/e2e/*.spec.ts` (Playwright). Les bases de test viennent de
 `.env.test.local` (voir `.env.test.local.example`).
 
-**Harnais** : `/besoin` → `/plan-tech` → `/construire` → `/livrer`. Rôle de
-chaque pièce : `docs/harnais.md`. Le merge d'une PR déploie en prod et reste
-une décision humaine.
+Le merge d'une PR déploie en prod : c'est une décision humaine.
 
 ## Règles structurantes
 
