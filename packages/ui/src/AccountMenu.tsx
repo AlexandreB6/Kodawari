@@ -93,7 +93,6 @@ function SignedInMenu({ user }: { user: AccountUser }) {
         className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-xs font-semibold text-primary ring-offset-background hover:ring-2 hover:ring-border transition-shadow cursor-pointer"
       >
         {user.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- avatar Google, domaine variable
           <img src={user.image} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
         ) : (
           initial
