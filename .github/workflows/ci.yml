@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Aucun secret : les bases sont jetables et les valeurs ci-dessous factices.
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  # Joue le vrai build de déploiement, migrations comprises, sur bases vides.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [film, manga, paint, tcg]
+    services:
+      postgres: &postgres
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: postgres
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/app
+      DIRECT_URL: postgres://postgres:postgres@localhost:5432/app
+      AUTH_DATABASE_URL: postgres://postgres:postgres@localhost:5432/auth
+      AUTH_DIRECT_URL: postgres://postgres:postgres@localhost:5432/auth
+      BETTER_AUTH_SECRET: valeur-factice-pour-la-ci-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          psql -h localhost -U postgres -c "create database app"
+          psql -h localhost -U postgres -c "create database auth"
+      - run: npm run build:vercel -w ${{ matrix.app }}
+        env:
+          VERCEL_ENV: production
+      # Échoue si un schema.prisma a changé sans sa migration.
+      - name: Schéma et migrations concordent
+        run: |
+          npx prisma migrate diff --exit-code --from-url "$DATABASE_URL" --to-schema-datamodel apps/${{ matrix.app }}/prisma/schema.prisma
+          npx prisma migrate diff --exit-code --from-url "$AUTH_DATABASE_URL" --to-schema-datamodel packages/auth/prisma/schema.prisma
+
+  parcours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres: *postgres
+    env:
+      PGPASSWORD: postgres
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_tcg
+      TEST_AUTH_DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_auth
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          psql -h localhost -U postgres -c "create database test_tcg"
+          psql -h localhost -U postgres -c "create database test_auth"
+      - run: npm run test:int
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

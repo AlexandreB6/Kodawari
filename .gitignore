@@ -12,6 +12,8 @@ node_modules/
 
 # testing
 /coverage
+test-results/
+playwright-report/
 
 # next.js
 .next/
@@ -47,4 +49,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-.claude/
+
+# claude code : le harnais est versionné, pas les réglages personnels
+.claude/settings.local.json
+.claude/worktrees/
